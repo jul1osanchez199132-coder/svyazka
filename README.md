@@ -19,6 +19,10 @@
 (проверьте, что она загрузилась: веб-загрузка перетаскиванием может её пропустить). Во вкладке Actions
 запустится «Android APK»; готовый файл — в артефакте `svyazka-debug-apk`.
 
+**Локально на Linux:** перед Gradle переведите проект командой
+`SKIP_DYNAMIC_LIBRARIES=1 swift package --disable-sandbox --allow-writing-to-package-directory skip-transpile --outputs "$PWD/.build/plugins/outputs" --target Svyazka`
+(так делает и сценарий GitHub Actions).
+
 **Локально на Mac:** установите Android Studio, затем `brew install skiptools/skip/skip`,
 `skip android sdk install`, и `gradle -p Android assembleDebug`.
 
