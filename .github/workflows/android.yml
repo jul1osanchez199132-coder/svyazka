@@ -20,8 +20,13 @@ jobs:
         with:
           install-swift-android-sdk: true
       - run: swift test --package-path Packages/SvyazkaCore
-      # Gradle hides the output of this step when it fails, so run it on its own first.
-      - run: skip plugin --prebuild --package-path "$PWD" --plugin-ref "$RUNNER_TEMP/skip-plugin-path"
+      # Skip's own prebuild needs Apple's xcrun, so on Linux the project is transpiled here instead.
+      - name: Transpile for Android
+        env:
+          SKIP_DYNAMIC_LIBRARIES: "1"
+        run: >-
+          swift package --disable-sandbox --allow-writing-to-package-directory
+          skip-transpile --outputs "$PWD/.build/plugins/outputs" --target Svyazka
       - run: gradle -p Android assembleDebug
       - uses: actions/upload-artifact@v4
         with:
