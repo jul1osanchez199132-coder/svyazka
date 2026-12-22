@@ -1,0 +1,3 @@
+# Natively compiled Skip Fuse module
+skip:
+  mode: 'native'

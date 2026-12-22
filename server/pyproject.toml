@@ -1,0 +1,28 @@
+[project]
+name = "svyazka-server"
+version = "1.0.0"
+description = "Relay server for the Svyazka messenger (standard library only)"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+svyazka-server = "svyazka_server.app:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8", "ty>=0.0.1a1"]
+
+[build-system]
+requires = ["uv_build>=0.8,<1"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
