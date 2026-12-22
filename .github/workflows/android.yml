@@ -20,6 +20,8 @@ jobs:
         with:
           install-swift-android-sdk: true
       - run: swift test --package-path Packages/SvyazkaCore
+      # Gradle hides the output of this step when it fails, so run it on its own first.
+      - run: skip plugin --prebuild --package-path "$PWD" --plugin-ref "$RUNNER_TEMP/skip-plugin-path"
       - run: gradle -p Android assembleDebug
       - uses: actions/upload-artifact@v4
         with:
