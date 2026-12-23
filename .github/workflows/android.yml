@@ -13,6 +13,19 @@ jobs:
         working-directory: server
 
   apk:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # What you install on a phone.
+          - name: phone
+            archs: aarch64,armv7
+            library-dirs: arm64-v8a armeabi-v7a
+          # Same code for the emulator, to catch crashes on start.
+          - name: emulator
+            archs: x86_64
+            library-dirs: x86_64
+    name: apk (${{ matrix.name }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -27,10 +40,35 @@ jobs:
         run: >-
           swift package --disable-sandbox --allow-writing-to-package-directory
           skip-transpile --outputs "$PWD/.build/plugins/outputs" --target Svyazka
-      - run: gradle -p Android assembleDebug
+      # Without SKIP_EXPORT_ARCHS a debug build only targets the CPU of the build machine.
+      - name: Build APK
+        env:
+          SKIP_EXPORT_ARCHS: ${{ matrix.archs }}
+        run: gradle -p Android assembleDebug
+      - name: Check native libraries
+        run: |
+          apk=$(find .build -path "*outputs/apk/debug/*.apk" | head -1)
+          for dir in ${{ matrix.library-dirs }}; do
+            unzip -l "$apk" | grep -q "lib/$dir/libSvyazka.so" || { echo "::error::no app code for $dir"; exit 1; }
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: svyazka-debug-apk
+          name: svyazka-${{ matrix.name }}-apk
           path: "**/outputs/apk/debug/*.apk"
           include-hidden-files: true
           if-no-files-found: error
+      - name: Allow the emulator to use KVM
+        if: matrix.name == 'emulator'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          which convert || sudo apt-get install -y imagemagick
+      - name: Start the app on an emulator
+        if: matrix.name == 'emulator'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: bash .github/smoke.sh
