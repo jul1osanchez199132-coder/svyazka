@@ -31,17 +31,31 @@ struct ChatListView: View {
     var body: some View {
         List {
             if !archived && query.isEmpty {
-                Picker("Папка", selection: $folder) {
-                    ForEach(Folder.allCases, id: \.self) { Text($0.title).tag($0) }
+                // The Android segmented control wraps Russian titles on narrow screens.
+                HStack(spacing: 6) {
+                    ForEach(Folder.allCases, id: \.self) { item in
+                        Button {
+                            folder = item
+                        } label: {
+                            Text(item.title)
+                                .font(.subheadline)
+                                .lineLimit(1)
+                                .foregroundStyle(folder == item ? Color.white : Color.primary)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(folder == item ? Theme.accent(model.data.settings) : Color.gray.opacity(0.15))
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .pickerStyle(.segmented)
 
                 let count = model.data.chats.filter(\.isArchived).count
                 if count > 0 {
                     NavigationLink {
                         ChatListView(model: model, archived: true)
                     } label: {
-                        Label("Архив (\(count))", systemImage: "trash.slash")
+                        Label("Архив (\(count))", systemImage: "trash")
                     }
                 }
             }
@@ -84,7 +98,7 @@ struct ChatListView: View {
                 Button {
                     showNewGroup = true
                 } label: {
-                    Image(systemName: "square.and.pencil")
+                    Image(systemName: "pencil")
                 }
             }
         }

@@ -82,7 +82,7 @@ struct ChatView: View {
                 Button("Очистить историю", role: .destructive) { confirmClear = true }
             }
         } label: {
-            Image(systemName: "ellipsis.circle")
+            Image(systemName: "ellipsis")
         }
     }
 
@@ -289,7 +289,7 @@ struct ChatView: View {
                 Button {
                     pickFile = true
                 } label: {
-                    Image(systemName: "plus.circle").font(.title2)
+                    Image(systemName: "plus.circle.fill").font(.title2)
                 }
                 .disabled(editing != nil)
                 TextField("Сообщение", text: $text, axis: .vertical)

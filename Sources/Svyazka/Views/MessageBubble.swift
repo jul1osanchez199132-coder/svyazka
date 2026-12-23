@@ -71,7 +71,7 @@ struct MessageBubble: View {
             .clipShape(RoundedRectangle(cornerRadius: 8))
         } else {
             HStack(spacing: 8) {
-                Image(systemName: "arrow.down.circle.fill").font(.title)
+                Image(systemName: "square.and.arrow.down").font(.title)
                     .foregroundStyle(Theme.accent(settings))
                 VStack(alignment: .leading) {
                     Text(attachment.fileName).lineLimit(2)
