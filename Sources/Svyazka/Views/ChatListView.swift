@@ -32,7 +32,7 @@ struct ChatListView: View {
         List {
             if !archived && query.isEmpty {
                 // The Android segmented control wraps Russian titles on narrow screens.
-                HStack(spacing: 6) {
+                HStack(spacing: 4) {
                     ForEach(Folder.allCases, id: \.self) { item in
                         Button {
                             folder = item
@@ -41,7 +41,7 @@ struct ChatListView: View {
                                 .font(.subheadline)
                                 .lineLimit(1)
                                 .foregroundStyle(folder == item ? Color.white : Color.primary)
-                                .padding(.horizontal, 12)
+                                .padding(.horizontal, 8)
                                 .padding(.vertical, 7)
                                 .background(folder == item ? Theme.accent(model.data.settings) : Color.gray.opacity(0.15))
                                 .clipShape(Capsule())
